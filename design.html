@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Design your cube – Custom Cubes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+<style>
+  header.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 24px;min-height:68px;background:#fff;border-bottom:1px solid var(--line)}
+  header.bar a{font-family:var(--serif);font-weight:700;font-size:21px;letter-spacing:.03em;color:var(--navy);text-decoration:none;display:inline-flex;align-items:center;gap:10px;padding:12px 0}
+  header.bar svg{width:18px;height:18px}
+  .tag{font-size:12px;color:var(--warn);background:var(--warn-bg);border-radius:99px;padding:8px 14px;white-space:nowrap}
+  main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:32px;max-width:1180px;margin:0 auto;padding:32px 24px 140px}
+  @media(max-width:860px){main{grid-template-columns:1fr;padding:16px 16px 150px;gap:16px}}
+  .stage{position:sticky;top:20px;align-self:start;background:linear-gradient(160deg,#f3f4ff 0%,#e7ebff 55%,#fff0a8 100%);border-radius:var(--r-l);height:min(600px,calc(100vh - 190px));min-height:380px;
+    display:grid;place-items:center;touch-action:none;cursor:grab;overflow:hidden;color:var(--muted);font-weight:500}
+  @media(max-width:860px){.stage{position:relative;top:0;height:330px;min-height:0}}
+  .stage:active{cursor:grabbing}
+  .stage::before{content:"";position:absolute;bottom:17%;width:250px;height:34px;border-radius:50%;background:rgba(28,29,58,.28);filter:blur(14px)}
+  .stage small{position:absolute;bottom:16px;left:0;right:0;text-align:center;font-size:13px;pointer-events:none;letter-spacing:.04em}
+  .stage .title{position:absolute;top:22px;left:26px;font-family:var(--serif);font-weight:600;font-size:24px;letter-spacing:.04em;color:var(--navy);pointer-events:none}
+  .stage .title span{display:block;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--green);margin-bottom:4px}
+  @media(max-width:860px){.stage .title{top:16px;left:18px;font-size:0}.stage .title span{margin:0}}
+  @media(max-width:480px){body>footer{padding:12px 16px}body>footer small{font-size:12px}body>footer .btn{padding:12px 16px}header.bar{padding:0 16px}}
+  .scene{perspective:1200px}
+  .cube{--s:240px;width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transition:transform .45s var(--ease)}
+  .cube.dragging{transition:none}
+  @media(max-width:860px){.cube{--s:160px}}
+  .face{position:absolute;inset:0;background:#000;border-radius:12px;overflow:hidden;backface-visibility:hidden;outline:3px solid transparent;outline-offset:2px}
+  .face.sel{outline-color:var(--navy)}
+  .face .art{position:absolute;inset:0;background-size:cover;background-position:center}
+  .face .grid{position:absolute;inset:0;display:grid;gap:0}
+  .face .grid i{border:3px solid #000;border-radius:10px}
+  .face::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.26),transparent 42%,rgba(0,0,0,.16));pointer-events:none}
+  .f0{transform:translateZ(calc(var(--s)/2))}
+  .f1{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+  .f2{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+  .f3{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}
+  .f4{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}
+  .f5{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+  main section{background:var(--card);border:1px solid var(--line);box-shadow:0 6px 20px -14px rgba(18,0,97,.35);border-radius:var(--r-m);padding:24px;margin-bottom:16px}
+  main h2{font-family:var(--serif);font-size:20px;font-weight:600;letter-spacing:.04em;color:var(--navy);margin:0 0 16px;display:flex;gap:12px;align-items:baseline}
+  main h2 span{display:inline-grid;place-items:center;width:38px;height:38px;clip-path:var(--hex);background:var(--green);color:#fff;font-size:17px;align-self:center}
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media(max-width:440px){.opts{grid-template-columns:1fr}}
+  .opt{border:2px solid var(--line);background:#fff;border-radius:var(--r-s);padding:14px;font:inherit;cursor:pointer;text-align:left;min-height:48px;color:var(--text);transition:border-color .18s,box-shadow .18s}
+  .opt:hover{border-color:#c5c9d3}
+  .opt b{font-size:18px;font-weight:700}
+  .opt small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:2px}
+  .opt[aria-pressed=true]{border-color:var(--green);background:#eef7f3}
+  .faces{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:16px}
+  @media(max-width:480px){.faces{grid-template-columns:repeat(3,1fr)}}
+  .fbtn{border:2px solid var(--line);border-radius:var(--r-s);padding:0;background:#fff;cursor:pointer;font:inherit;overflow:hidden;transition:border-color .18s}
+  .fbtn[aria-pressed=true]{border-color:var(--navy);border-width:3px}
+  .fbtn div{aspect-ratio:1;background-size:cover;background-position:center}
+  .fbtn span{display:block;font-size:12px;padding:8px 6px;color:var(--muted)}
+  .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .btn{padding:12px 20px}
+  .note{font-size:13.5px;color:var(--muted);margin:14px 0 0}
+  .note.warn{color:var(--warn)} .note.ok{color:var(--ok)}
+  .note a{color:var(--text)}
+  .qty{display:flex;gap:8px;align-items:center;max-width:220px}
+  .qty button{width:50px;height:50px;flex:none;border-radius:var(--r-s);border:2px solid var(--line);font-weight:600;background:#fff;font-size:20px;cursor:pointer;color:var(--text);transition:border-color .18s}
+  .qty button:hover{border-color:var(--text)}
+  .qty input{text-align:center;font-weight:650}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:18px}
+  td{padding:10px 0;border-top:1px solid var(--line)} td:last-child{text-align:right}
+  tr.on td{font-weight:650;color:var(--ok)}
+  .check{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;font-weight:400;color:var(--text);margin-top:18px;cursor:pointer}
+  .check input{width:24px;height:24px;min-height:0;margin-top:1px;flex:none;accent-color:var(--green)}
+  body>footer{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:2px solid var(--line);padding:14px 24px;box-shadow:0 -8px 28px -18px rgba(28,29,58,.25)}
+  body>footer div{max-width:1132px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  body>footer strong{font-family:var(--serif);font-size:28px;font-weight:600;line-height:1.1;color:var(--navy)}
+  body>footer small{display:block;color:var(--muted);font-size:12.5px}
+  dialog{border:0;border-radius:var(--r-l);padding:28px;max-width:540px;width:calc(100% - 32px);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 30px 80px -20px rgba(13,15,21,.5)}
+  dialog h2{font-family:var(--serif);font-size:26px;line-height:1.15;letter-spacing:.04em;margin:0 0 8px}
+  dialog::backdrop{background:rgba(28,29,58,.55);backdrop-filter:blur(3px)}
+  @media(prefers-reduced-motion:reduce){.cube{transition:none}}
+</style>
+</head>
+<body style="background:var(--tint)">
+<header class="bar"><a href="./" aria-label="Back to Custom Cubes home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Custom Cubes</a><span class="tag" id="tag">Design preview · sample prices</span></header>
+
+<main>
+  <div class="stage" id="stage">
+    <div class="title"><span>Live preview</span>Your cube</div>
+    <div class="scene"><div class="cube" id="cube"></div></div>
+    <small>Drag to rotate</small>
+  </div>
+
+  <div>
+    <section>
+      <h2><span>1</span>Choose your cube</h2>
+      <div class="opts" id="sizes"></div>
+    </section>
+
+    <section>
+      <h2><span>2</span>Add your pictures</h2>
+      <div class="faces" id="faces"></div>
+      <div class="row">
+        <button class="btn pri" id="upBtn">Upload picture for <span id="selName">Front</span></button>
+        <button class="btn sec" id="allBtn" disabled>Use on all 6 sides</button>
+        <button class="btn sec" id="clrBtn" disabled>Remove</button>
+        <input type="file" id="file" accept="image/png,image/jpeg,image/webp" hidden>
+      </div>
+      <p class="note" id="imgNote">JPG or PNG, square works best. Sides without a picture stay a solid colour.</p>
+    </section>
+
+    <section>
+      <h2><span>3</span>Quantity</h2>
+      <div class="qty">
+        <button id="minus" aria-label="Fewer">−</button>
+        <input type="number" id="qty" min="1" max="99" value="1" aria-label="Quantity">
+        <button id="plus" aria-label="More">+</button>
+      </div>
+      <table id="tiers"></table>
+      <p class="note"><span id="qf">100</span> or more for a team, school or company? <a href="./#teams">Request a quote</a>.</p>
+    </section>
+
+    <section>
+      <h2><span>4</span>Make it a gift (optional)</h2>
+      <label for="to">Recipient name</label>
+      <input type="text" id="to" maxlength="40" placeholder="e.g. Aunty May">
+      <label for="msg">Gift card message</label>
+      <textarea id="msg" rows="2" maxlength="160" placeholder="Printed on a card inside the box"></textarea>
+      <label class="check"><input type="checkbox" id="rights">I own these pictures or have permission to print them.</label>
+    </section>
+  </div>
+</main>
+
+<footer><div>
+  <span><strong id="total">A$0</strong><small id="each"></small></span>
+  <button class="btn pri" id="order">Continue to checkout</button>
+</div></footer>
+
+<dialog id="dlg">
+  <form id="co" novalidate>
+    <h2>Delivery details</h2>
+    <p id="sum" style="margin:0 0 4px"></p>
+    <div class="two"><div><label for="cn">Full name</label><input type="text" id="cn" name="name" autocomplete="name" required></div>
+      <div><label for="ce">Email</label><input type="text" id="ce" name="email" inputmode="email" autocomplete="email" required></div></div>
+    <label for="ca">Street address</label><input type="text" id="ca" name="address" autocomplete="street-address" required>
+    <div class="two"><div><label for="cc">City / suburb</label><input type="text" id="cc" name="city" autocomplete="address-level2" required></div>
+      <div><label for="cp">Postcode</label><input type="text" id="cp" name="postcode" autocomplete="postal-code"></div></div>
+    <div class="two"><div><label for="cy">Country</label><input type="text" id="cy" name="country" autocomplete="country-name" required></div>
+      <div><label for="ch">Phone (for the courier)</label><input type="text" id="ch" name="phone" autocomplete="tel"></div></div>
+    <p class="note" id="coMsg" role="status">Design preview: orders are switched off.</p>
+    <div class="row" style="justify-content:flex-end;margin-top:12px">
+      <button class="btn sec" type="button" id="close">Back to design</button>
+      <button class="btn pri" type="submit" id="place">Place order</button>
+    </div>
+  </form>
+  <div id="done" hidden>
+    <h2>Order received</h2>
+    <p id="doneMsg"></p>
+    <div class="row" style="justify-content:flex-end"><a class="btn sec" href="./" style="text-decoration:none">Back to home</a></div>
+  </div>
+</dialog>
+
+<script>
+// Sample data. Prices are placeholders until supplier cost is confirmed.
+let SIZES=[{id:'2x2',n:2,name:'2×2',desc:'Small, bold pictures',price:24},
+             {id:'3x3',n:3,name:'3×3',desc:'The classic',price:29},
+             {id:'4x4',n:4,name:'4×4',desc:'More detail',price:39}];
+let TIERS=[{min:1,off:0},{min:5,off:.15},{min:20,off:.30},{min:50,off:.40}], QUOTE_FROM=100;
+const FACES=['Front','Back','Left','Right','Top','Bottom'];
+const COLORS=['#00813c','#0152a1','#ff5900','#e4002b','#ffffff','#ffd400'];
+const state={size:SIZES[1],sel:0,imgs:Array(6).fill(null),qty:1,rx:-24,ry:-34};
+const $=id=>document.getElementById(id);
+
+function bg(i){return state.imgs[i]?`url(${state.imgs[i].url})`:'none'}
+function renderCube(){
+  const n=state.size.n, cube=$('cube'); cube.innerHTML='';
+  FACES.forEach((_,i)=>{
+    const f=document.createElement('div'); f.className=`face f${i}`+(i===state.sel?' sel':'');
+    f.innerHTML=`<div class="art" style="background-color:${COLORS[i]};background-image:${bg(i)}"></div>
+      <div class="grid" style="grid-template-columns:repeat(${n},1fr)">${'<i></i>'.repeat(n*n)}</div>`;
+    cube.appendChild(f);
+  });
+  cube.style.transform=`rotateX(${state.rx}deg) rotateY(${state.ry}deg)`;
+}
+function renderSizes(){
+  $('sizes').innerHTML=SIZES.map(s=>`<button class="opt" data-id="${s.id}" aria-pressed="${s===state.size}">
+    <b>${s.name}</b><small>${s.desc} · from A$${s.price}</small></button>`).join('');
+}
+function renderFaces(){
+  $('faces').innerHTML=FACES.map((f,i)=>`<button class="fbtn" data-i="${i}" aria-pressed="${i===state.sel}">
+    <div style="background-color:${COLORS[i]};background-image:${bg(i)}"></div><span>${f}</span></button>`).join('');
+  $('selName').textContent=FACES[state.sel];
+  const img=state.imgs[state.sel];
+  $('allBtn').disabled=$('clrBtn').disabled=!img;
+  const note=$('imgNote');
+  if(!img){note.className='note';note.textContent='JPG or PNG, square works best. Sides without a picture stay a solid colour.';}
+  else if(Math.min(img.w,img.h)<800){note.className='note warn';note.textContent=`This picture is ${img.w}×${img.h}px and may print blurry. 800px or more on the short side is recommended.`;}
+  else{note.className='note ok';note.textContent=`Looks good: ${img.w}×${img.h}px.`;}
+}
+function price(){
+  const t=[...TIERS].reverse().find(t=>state.qty>=t.min);
+  const each=state.size.price*(1-t.off);
+  return {each,total:each*state.qty,tier:t};
+}
+function renderPrice(){
+  const p=price();
+  $('tiers').innerHTML=TIERS.map(t=>`<tr class="${t===p.tier?'on':''}"><td>${t.min}+ cubes</td>
+    <td>A$${(state.size.price*(1-t.off)).toFixed(2)} each${t.off?` (${Math.round(t.off*100)}% off)`:''}</td></tr>`).join('');
+  $('total').textContent='A$'+p.total.toFixed(2);
+  $('each').textContent=`${state.qty} × A$${p.each.toFixed(2)} · shipping added at checkout`;
+}
+function render(){renderCube();renderSizes();renderFaces();renderPrice()}
+
+// Face to camera when a side is picked
+const VIEW=[[-18,-25],[-18,155],[-18,65],[-18,-115],[-65,-25],[60,-25]];
+function select(i){state.sel=i;[state.rx,state.ry]=VIEW[i];render()}
+
+$('sizes').onclick=e=>{const b=e.target.closest('.opt');if(b){state.size=SIZES.find(s=>s.id===b.dataset.id);render()}};
+$('faces').onclick=e=>{const b=e.target.closest('.fbtn');if(b)select(+b.dataset.i)};
+$('upBtn').onclick=()=>$('file').click();
+$('file').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const url=URL.createObjectURL(f), im=new Image();
+  im.onload=()=>{state.imgs[state.sel]={url,file:f,name:f.name,w:im.naturalWidth,h:im.naturalHeight};render()};
+  im.src=url; e.target.value='';
+};
+$('allBtn').onclick=()=>{state.imgs=state.imgs.map(()=>state.imgs[state.sel]);render()};
+$('clrBtn').onclick=()=>{state.imgs[state.sel]=null;render()};
+function setQty(v){state.qty=Math.max(1,Math.min(QUOTE_FROM-1,Math.round(v)||1));$('qty').value=state.qty;renderPrice()}
+$('minus').onclick=()=>setQty(state.qty-1);
+$('plus').onclick=()=>setQty(state.qty+1);
+$('qty').onchange=e=>setQty(+e.target.value);
+
+// Drag to rotate
+let drag=null;const stage=$('stage');
+stage.onpointerdown=e=>{$('cube').classList.add('dragging');drag={x:e.clientX,y:e.clientY,rx:state.rx,ry:state.ry};stage.setPointerCapture(e.pointerId)};
+stage.onpointermove=e=>{if(!drag)return;state.ry=drag.ry+(e.clientX-drag.x)*.5;
+  state.rx=Math.max(-85,Math.min(85,drag.rx-(e.clientY-drag.y)*.5));
+  $('cube').style.transform=`rotateX(${state.rx}deg) rotateY(${state.ry}deg)`};
+stage.onpointerup=stage.onpointercancel=()=>{drag=null;$('cube').classList.remove('dragging')};
+
+$('order').onclick=()=>{
+  const used=state.imgs.filter(Boolean).length, p=price();
+  if(!used){$('imgNote').className='note warn';$('imgNote').textContent='Add at least one picture before ordering.';$('upBtn').focus();return}
+  if(!$('rights').checked){$('rights').focus();$('rights').parentElement.style.color='var(--warn)';return}
+  $('sum').textContent=`${state.qty} × custom ${state.size.name} cube, ${used} printed side${used>1?'s':''}. Total A$${p.total.toFixed(2)} plus shipping.`;
+  $('co').hidden=false;$('done').hidden=true;$('dlg').showModal();
+};
+$('close').onclick=()=>$('dlg').close();
+const toDataUrl=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});
+$('co').onsubmit=async e=>{
+  e.preventDefault();
+  const msg=$('coMsg'), btn=$('place');
+  msg.className='note';msg.textContent='Uploading your pictures…';btn.disabled=true;
+  try{
+    const faces={};
+    for(let i=0;i<6;i++){const im=state.imgs[i];
+      faces[FACES[i].toLowerCase()]=im?{dataUrl:await toDataUrl(im.file),name:im.name,px:im.w+'x'+im.h}:null}
+    const body={size:state.size.id,qty:state.qty,faces,rightsConfirmed:$('rights').checked,
+      gift:{to:$('to').value,message:$('msg').value},customer:Object.fromEntries(new FormData($('co')))};
+    const r=await fetch('api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const j=await r.json(); if(!r.ok) throw new Error(j.error);
+    if(j.url){msg.textContent='Taking you to secure payment…';location.href=j.url;return}
+    $('doneMsg').textContent=`Thanks! Your order number is ${j.id} (A$${j.total.toFixed(2)} plus shipping). We will check your artwork and email you before printing.`;
+    $('co').hidden=true;$('done').hidden=false;
+  }catch(err){msg.className='note warn';msg.textContent='This is a design preview, so orders are switched off.'}
+  btn.disabled=false;
+};
+fetch('api/config').then(r=>r.json()).then(c=>{
+  SIZES=c.sizes;TIERS=c.tiers;QUOTE_FROM=c.quoteFrom;state.size=SIZES.find(s=>s.id===state.size.id)||SIZES[0];
+  $('qf').textContent=QUOTE_FROM;$('qty').max=QUOTE_FROM-1;render();
+  if(c.payments){$('coMsg').textContent='Next you will pay securely by card on Stripe.';$('place').textContent='Continue to payment'}
+  if(new URLSearchParams(location.search).has('cancelled')){$('imgNote').className='note warn';$('imgNote').textContent='Payment was cancelled and nothing was charged. Please add your pictures again to retry.'}
+}).catch(()=>{});
+render();
+</script>
+</body>
+</html>
