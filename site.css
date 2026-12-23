@@ -43,6 +43,9 @@ h3{font-size:21px;line-height:1.3;margin:0 0 6px;font-weight:600;letter-spacing:
 .top{background:rgba(255,255,255,.9);border-bottom:1px solid var(--line);position:relative;z-index:2}
 .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:70px}
 .brand{font-weight:700;font-size:24px;letter-spacing:.03em;text-decoration:none;display:inline-flex;align-items:baseline;gap:8px;padding:10px 0;color:var(--navy)}
+.brand{align-items:center}
+.brand img{display:block;height:48px;width:auto}
+@media(max-width:520px){.brand img{height:42px}}
 .brand small{font-weight:500;color:var(--muted);font-size:13px;letter-spacing:.02em}
 nav{display:flex;gap:26px;align-items:center;font-size:16px;font-weight:500}
 nav a:not(.btn){text-decoration:none;padding:12px 0;border-bottom:3px solid transparent;transition:border-color .18s}
